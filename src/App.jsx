@@ -38,6 +38,8 @@ function App() {
     ambilDataTokoh();
   }, []);
 
+
+  
   // POST: Menambahkan tokoh
   const tambahTokoh = async (tokohBaru) => {
     try {
@@ -77,7 +79,13 @@ function App() {
   };
 
   // DELETE: Menghapus tokoh
-  const hapusTokoh = async (id) => {
+ const hapusTokoh = async (id) => {
+  const konfirmasi = window.confirm(
+    'Apakah Anda yakin ingin menghapus tokoh ini?'
+  );
+
+  if (!konfirmasi) return;
+    
     try {
       await hapusTokohAPI(id);
 

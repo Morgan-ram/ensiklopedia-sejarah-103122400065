@@ -1,0 +1,20 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model TokohSejarah {
+  id          Int    @id @default(autoincrement())
+  nama        String
+  negara      String
+  peran       String
+  biografi    String
+  tahunLahir  Int
+
+  @@map("tokoh_sejarah")
+}

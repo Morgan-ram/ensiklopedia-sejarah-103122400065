@@ -56,3 +56,71 @@ Content-Type: application/json
   "biografi": "Tokoh yang memperjuangkan pendidikan perempuan Indonesia.",
   "tahunLahir": 1879,
 }
+
+
+### Tambah R.A. Kartini
+POST http://localhost:3000/tokoh-sejarah
+Content-Type: application/json
+
+{
+  "nama": "R.A. Kartini",
+  "negara": "Indonesia",
+  "peran": "Pelopor emansipasi perempuan",
+  "biografi": "Tokoh yang memperjuangkan pendidikan dan hak perempuan Indonesia.",
+  "tahunLahir": 1879
+}
+
+###
+
+### Tambah Soekarno
+POST http://localhost:3000/tokoh-sejarah
+Content-Type: application/json
+
+{
+  "nama": "Soekarno",
+  "negara": "Indonesia",
+  "peran": "Proklamator dan Presiden pertama",
+  "biografi": "Tokoh proklamator kemerdekaan Republik Indonesia.",
+  "tahunLahir": 1901
+}
+
+###
+
+### Tambah Marie Curie
+POST http://localhost:3000/tokoh-sejarah
+Content-Type: application/json
+
+{
+  "nama": "Marie Curie",
+  "negara": "Polandia dan Prancis",
+  "peran": "Ilmuwan fisika dan kimia",
+  "biografi": "Ilmuwan yang melakukan penelitian penting tentang radioaktivitas.",
+  "tahunLahir": 1867
+}
+
+### GET - Mengambil semua data dari PostgreSQL
+GET http://localhost:3000/tokoh-sejarah
+
+### POST - Menambahkan tokoh ke PostgreSQL
+POST http://localhost:3000/tokoh-sejarah
+Content-Type: application/json
+
+{
+  "nama": "Albert Einstein",
+  "negara": "Jerman",
+  "peran": "Ilmuwan fisika",
+  "biografi": "Ilmuwan yang mengembangkan teori relativitas dan berkontribusi besar pada perkembangan fisika modern.",
+  "tahunLahir": 1879
+}
+### PATCH - Mengubah data tokoh Albert Einstein
+PATCH http://localhost:3000/tokoh-sejarah/4
+Content-Type: application/json
+
+{
+  "peran": "Fisikawan teoretis dan pengembang teori relativitas"
+}
+
+###
+
+### DELETE - Menghapus Albert Einstein dari PostgreSQL
+DELETE http://localhost:3000/tokoh-sejarah/4

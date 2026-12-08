@@ -1,94 +1,98 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
+
+import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateTokohSejarahDto } from './dto/create-tokoh-sejarah.dto.js';
 import { UpdateTokohSejarahDto } from './dto/update-tokoh-sejarah.dto.js';
-import { TokohSejarah } from './entities/tokoh-sejarah.entity.js';
 
 @Injectable()
 export class TokohSejarahService {
-  private tokohList: TokohSejarah[] = [
-    {
-      id: 1,
-      nama: 'R.A. Kartini',
-      negara: 'Indonesia',
-      peran: 'Pelopor emansipasi perempuan',
-      biografi: 'Tokoh yang memperjuangkan pendidikan dan hak perempuan Indonesia.',
-      tahunLahir: 1879,
-      
-    },
-    {
-      id: 2,
-      nama: 'Soekarno',
-      negara: 'Indonesia',
-      peran: 'Proklamator dan Presiden pertama',
-      biografi: 'Tokoh proklamator kemerdekaan Republik Indonesia.',
-      tahunLahir: 1901,
-      
-    },
-    {
-      id: 3,
-      nama: 'Marie Curie',
-      negara: 'Polandia dan Prancis',
-      peran: 'Ilmuwan fisika dan kimia',
-      biografi: 'Ilmuwan yang melakukan penelitian penting tentang radioaktivitas.',
-      tahunLahir: 1867,
-     
-    },
-  ];
+  constructor(private prisma: PrismaService) {}
 
   // CREATE: Menambahkan tokoh
-  create(createTokohSejarahDto: CreateTokohSejarahDto) {
-    const namaDuplikat = this.tokohList.some(
-      (tokoh) =>
-        tokoh.nama.toLowerCase() === createTokohSejarahDto.nama.toLowerCase(),
-    );
+  async create(createTokohSejarahDto: CreateTokohSejarahDto) {
+    const namaDuplikat = await this.prisma.tokohSejarah.findFirst({
+      where: {
+        nama: {
+          equals: createTokohSejarahDto.nama,
+          mode: 'insensitive',
+        },
+      },
+    });
 
     if (namaDuplikat) {
       throw new ConflictException('Nama tokoh sudah terdaftar');
     }
 
-    const tokohBaru: TokohSejarah = {
-      id: this.tokohList.length > 0
-        ? Math.max(...this.tokohList.map((tokoh) => tokoh.id)) + 1
-        : 1,
-      ...createTokohSejarahDto,
-    };
-
-    this.tokohList.push(tokohBaru);
-    return tokohBaru;
+    return this.prisma.tokohSejarah.create({
+      data: createTokohSejarahDto,
+    });
   }
 
   // READ ALL: Mengambil semua tokoh
-  findAll() {
-    return this.tokohList;
+  async findAll() {
+    return this.prisma.tokohSejarah.findMany({
+      orderBy: {
+        id: 'asc',
+      },
+    });
   }
 
-  // READ ONE: Mengambil satu tokoh berdasarkan ID
-  findOne(id: number) {
-    const tokoh = this.tokohList.find((tokoh) => tokoh.id === id);
+  // READ ONE: Mengambil tokoh berdasarkan ID
+  async findOne(id: number) {
+    const tokoh = await this.prisma.tokohSejarah.findUnique({
+      where: { id },
+    });
 
     if (!tokoh) {
-      throw new NotFoundException(`Tokoh dengan ID ${id} tidak ditemukan`);
+      throw new NotFoundException(
+        `Tokoh dengan ID ${id} tidak ditemukan`,
+      );
     }
 
     return tokoh;
   }
 
   // UPDATE: Mengubah data tokoh
-  update(id: number, updateTokohSejarahDto: UpdateTokohSejarahDto) {
-    const tokoh = this.findOne(id);
+  async update(
+    id: number,
+    updateTokohSejarahDto: UpdateTokohSejarahDto,
+  ) {
+    await this.findOne(id);
 
-    Object.assign(tokoh, updateTokohSejarahDto);
+    if (updateTokohSejarahDto.nama) {
+      const namaDuplikat = await this.prisma.tokohSejarah.findFirst({
+        where: {
+          nama: {
+            equals: updateTokohSejarahDto.nama,
+            mode: 'insensitive',
+          },
+          NOT: { id },
+        },
+      });
 
-    return tokoh;
+      if (namaDuplikat) {
+        throw new ConflictException('Nama tokoh sudah terdaftar');
+      }
+    }
+
+    return this.prisma.tokohSejarah.update({
+      where: { id },
+      data: updateTokohSejarahDto,
+    });
   }
 
   // DELETE: Menghapus tokoh
-  remove(id: number) {
-    const tokoh = this.findOne(id);
+  async remove(id: number) {
+    const tokoh = await this.findOne(id);
 
-    this.tokohList = this.tokohList.filter(
-      (item) => item.id !== id,
-    );
+    await this.prisma.tokohSejarah.delete({
+      where: { id },
+    });
 
     return {
       message: 'Tokoh berhasil dihapus',
