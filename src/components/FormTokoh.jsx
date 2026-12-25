@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from "react";
+import { generateTokohAI } from "../services/api";
 
 function FormTokoh({ onTambah, onUpdate, tokohEdit, onBatalEdit }) {
   const [nama, setNama] = useState("");
@@ -8,7 +9,10 @@ function FormTokoh({ onTambah, onUpdate, tokohEdit, onBatalEdit }) {
   const [biografi, setBiografi] = useState("");
   const [tahunLahir, setTahunLahir] = useState("");
 
-  // Mengisi form ketika tombol Edit dipilih
+  const [deskripsiAI, setDeskripsiAI] = useState("");
+  const [loadingAI, setLoadingAI] = useState(false);
+  const [errorAI, setErrorAI] = useState("");
+
   useEffect(() => {
     if (tokohEdit) {
       setNama(tokohEdit.nama);
@@ -18,6 +22,41 @@ function FormTokoh({ onTambah, onUpdate, tokohEdit, onBatalEdit }) {
       setTahunLahir(String(tokohEdit.tahunLahir));
     }
   }, [tokohEdit]);
+
+  async function handleGenerateAI() {
+    if (!deskripsiAI.trim()) {
+      setErrorAI("Masukkan deskripsi tokoh terlebih dahulu.");
+      return;
+    }
+
+    if (deskripsiAI.trim().length < 10) {
+      setErrorAI("Deskripsi minimal 10 karakter.");
+      return;
+    }
+
+    setLoadingAI(true);
+    setErrorAI("");
+
+    try {
+      const hasil = await generateTokohAI(deskripsiAI);
+
+      // Hasil AI hanya mengisi form sebagai draf
+      setNama(hasil.nama || "");
+      setNegara(hasil.negara || "");
+      setBiografi(hasil.siapaDia || "");
+      setPeran(hasil.roleAttributes || "");
+
+      // Tahun lahir tetap diisi secara manual
+     setTahunLahir(
+  hasil.tahunLahir > 1 ? String(hasil.tahunLahir) : ""
+);
+
+    } catch (error) {
+      setErrorAI(error.message || "Gagal menghasilkan data AI.");
+    } finally {
+      setLoadingAI(false);
+    }
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -60,6 +99,8 @@ function FormTokoh({ onTambah, onUpdate, tokohEdit, onBatalEdit }) {
     setPeran("");
     setBiografi("");
     setTahunLahir("");
+    setDeskripsiAI("");
+    setErrorAI("");
 
     if (tokohEdit) {
       onBatalEdit();
@@ -75,6 +116,37 @@ function FormTokoh({ onTambah, onUpdate, tokohEdit, onBatalEdit }) {
           ? "Perbarui informasi tokoh sejarah."
           : "Masukkan informasi tokoh sejarah baru."}
       </p>
+
+      {!tokohEdit && (
+        <div className="ai-generator">
+          <h3>✨ Buat Data Tokoh dengan AI</h3>
+
+          <p>
+            Tuliskan deskripsi tokoh sejarah. AI akan membantu
+            mengisi form sebagai draf.
+          </p>
+
+          <textarea
+            value={deskripsiAI}
+            onChange={(e) => setDeskripsiAI(e.target.value)}
+            placeholder="Contoh: Leonardo da Vinci adalah seniman dan ilmuwan terkenal dari Italia pada masa Renaisans..."
+            rows="4"
+          />
+
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={handleGenerateAI}
+            disabled={loadingAI}
+          >
+            {loadingAI ? "Sedang membuat draf..." : "✨ Buat dengan AI"}
+          </button>
+
+          {errorAI && (
+            <p className="error-message">{errorAI}</p>
+          )}
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="form-tokoh">
         <label htmlFor="nama">Nama tokoh</label>
@@ -130,10 +202,7 @@ function FormTokoh({ onTambah, onUpdate, tokohEdit, onBatalEdit }) {
         </button>
 
         {tokohEdit && (
-          <button
-            type="button"
-            onClick={resetForm}
-          >
+          <button type="button" onClick={resetForm}>
             Batal Edit
           </button>
         )}
