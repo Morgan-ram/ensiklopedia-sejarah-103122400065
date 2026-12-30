@@ -1,6 +1,10 @@
-const API_URL = 'http://localhost:3000/tokoh-sejarah';
-const AUTH_URL = 'http://localhost:3000/auth';
-const AI_URL = 'http://localhost:3000/ai';
+
+const BASE_URL =
+  import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
+const API_URL = `${BASE_URL}/tokoh-sejarah`;
+const AUTH_URL = `${BASE_URL}/auth`;
+const AI_URL = `${BASE_URL}/ai`;
 
 // ==============================
 // CRUD TOKOH SEJARAH
@@ -115,8 +119,7 @@ export const logoutUser = () => {
   localStorage.removeItem('accessToken');
 };
 
-
- // ==============================
+// ==============================
 // AI GENERATE TOKOH (PRIVATE)
 // ==============================
 
